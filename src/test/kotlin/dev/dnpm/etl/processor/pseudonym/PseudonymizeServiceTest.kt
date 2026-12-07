@@ -75,6 +75,17 @@ class PseudonymizeServiceTest {
     }
 
     @Test
+    fun shouldNotUsePseudonymPrefixForEntici(@Mock generator: EnticiPseudonymGenerator) {
+        doAnswer { it.arguments[0] }.whenever(generator).generate(anyString())
+
+        val pseudonymizeService = PseudonymizeService(generator, PseudonymizeConfigProperties())
+
+        mtbFile.pseudonymizeWith(pseudonymizeService)
+
+        assertThat(mtbFile.patient?.id).isEqualTo("123")
+    }
+
+    @Test
     fun sanitizeFileName() {
         val result = GpasPseudonymGenerator.sanitizeValue("l://a\\bs;1*2?3>")
 

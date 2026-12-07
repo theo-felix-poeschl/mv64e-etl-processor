@@ -33,9 +33,9 @@ import dev.dnpm.etl.processor.output.RestNngmMtbFileSender
 import dev.dnpm.etl.processor.output.RoutedRestNngmMtbFileSender
 import dev.dnpm.etl.processor.pseudonym.AnonymizingGenerator
 import dev.dnpm.etl.processor.pseudonym.AnonymizingHmacGenerator
+import dev.dnpm.etl.processor.pseudonym.EnticiPseudonymGenerator
 import dev.dnpm.etl.processor.pseudonym.GpasPseudonymGenerator
 import dev.dnpm.etl.processor.pseudonym.GpasSoapPseudonymGenerator
-import dev.dnpm.etl.processor.pseudonym.EnticiPseudonymGenerator
 import dev.dnpm.etl.processor.pseudonym.VfpsPseudonymGenerator
 import dev.dnpm.etl.processor.security.TokenRepository
 import dev.dnpm.etl.processor.security.TokenService
