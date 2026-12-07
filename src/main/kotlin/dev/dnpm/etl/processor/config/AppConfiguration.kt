@@ -64,6 +64,7 @@ import kotlin.time.toJavaDuration
             PseudonymizeConfigProperties::class,
             GPasConfigProperties::class,
             VfpsConfigProperties::class,
+            EnticiConfigProperties::class,
             ConsentConfigProperties::class,
             GIcsConfigProperties::class,
         ]
@@ -154,6 +155,18 @@ class AppConfiguration {
     ): Generator {
         logger.info("Selected 'VfpsPseudonym Generator'")
         return VfpsPseudonymGenerator(configProperties, retryTemplate, restTemplate)
+    }
+
+    @ConditionalOnProperty(value = ["app.pseudonymize.generator"], havingValue = "ENTICI")
+    @Bean
+    fun enticiPseudonymGenerator(
+        configProperties: EnticiConfigProperties,
+        retryTemplate: RetryTemplate,
+        restTemplate: RestTemplate,
+        appFhirConfig: AppFhirConfig,
+    ): Generator {
+        logger.info("Selected 'EnticiPseudonym Generator'")
+        return EnticiPseudonymGenerator(configProperties, retryTemplate, restTemplate, appFhirConfig)
     }
 
     @ConditionalOnProperty(

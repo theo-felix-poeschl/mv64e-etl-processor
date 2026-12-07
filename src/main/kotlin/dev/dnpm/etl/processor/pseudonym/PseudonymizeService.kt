@@ -32,6 +32,7 @@ class PseudonymizeService(
         when (generator) {
             is GpasPseudonymGenerator,
             is VfpsPseudonymGenerator,
+            is EnticiPseudonymGenerator,
             -> {
                 PatientPseudonym(generator.generate(patientId.value))
             }

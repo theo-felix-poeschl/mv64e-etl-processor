@@ -48,6 +48,7 @@ Ist diese nicht gesetzt, wird intern eine Anonymisierung der Patienten-ID vorgen
     * `BUILDIN`: Interne SHA-256-/HMAC-Pseudonymisierung (Default)
     * `GPAS`: Pseudonymisierung über gPAS
     * `VFPS`: Pseudonymisierung über Vfps
+    * `ENTICI`: Pseudonymisierung über Entici (Trustcenter psn-service)
 * `APP_PSEUDONYMIZE_HMAC_KEY`: Wenn in Verbindung mit `BUILDIN` gesetzt, wird anstelle `SHA256` nun `SHA256-HMAC` mit
   dem angegebenen Key verwendet.
 
@@ -95,6 +96,44 @@ Die Generierung von Patientenpseudonymen erfolgt über die Create-Operation, die
 
 Pseudonyme werden unverändert aus der Vfps-Antwort übernommen.
 Es wird kein Standortpräfix hinzugefügt, da dies im Vfps-Namespace selbst konfiguriert werden kann.
+
+#### Pseudonymisierung mit Entici
+
+Alternativ kann Entici (psn-service eines Trustcenters) verwendet werden.
+Die Authentifizierung erfolgt per OAuth2 Client Credentials, z.B. über Keycloak.
+Das Access Token wird bis kurz vor Ablauf zwischengespeichert und bei Bedarf automatisch erneuert.
+
+Hierfür muss `APP_PSEUDONYMIZE_GENERATOR=ENTICI` gesetzt sein und folgende Parameter:
+
+* `APP_PSEUDONYMIZE_ENTICI_URI`:
+  Base-URL des Entici-Dienstes, an die `$pseudonymize` angehängt wird (e.g. `https://trustcenter.example/entitylist/psn-service`)
+* `APP_PSEUDONYMIZE_ENTICI_PATIENT_IDENTIFIER_SYSTEM`:
+  System der Patienten-ID, das an Entici übermittelt wird (e.g. `urn:fdc:example.de:sap`)
+* `APP_PSEUDONYMIZE_ENTICI_RESOURCE_TYPE`:
+  FHIR-Ressourcentyp des Pseudonyms (Default: `Patient`)
+* `APP_PSEUDONYMIZE_ENTICI_TOKEN_ENDPOINT`:
+  OAuth2 Token-Endpunkt (e.g. `https://keycloak.example/realms/trustcenter/protocol/openid-connect/token`)
+* `APP_PSEUDONYMIZE_ENTICI_CLIENT_ID`: OAuth2 Client-ID
+* `APP_PSEUDONYMIZE_ENTICI_CLIENT_SECRET`: OAuth2 Client-Secret
+* `APP_PSEUDONYMIZE_ENTICI_SCOPE`: Optionaler OAuth2 Scope
+
+Anfrage an Entici:
+
+```json
+{
+  "resourceType": "Parameters",
+  "parameter": [
+    { "name": "identifier", "valueIdentifier": { "system": "<PATIENT_IDENTIFIER_SYSTEM>", "value": "<Patienten-ID>" } },
+    { "name": "resourceType", "valueCode": "Patient" }
+  ]
+}
+```
+
+Als Pseudonym wird der Parameter `pseudonym` der Antwort verwendet, ansonsten der erste Identifier mit einem anderen
+System als dem der Patienten-ID. Es wird kein Standortpräfix hinzugefügt.
+
+**Hinweis:** Entici stellt keine Vorgangsnummern (genomDE TAN) bereit. Diese werden bei Verwendung von Entici zufällig
+erzeugt und können keinem Patienten zugeordnet werden.
 
 #### Eingebaute Anonymisierung
 

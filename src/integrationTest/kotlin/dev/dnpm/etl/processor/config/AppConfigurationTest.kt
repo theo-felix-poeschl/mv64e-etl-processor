@@ -35,6 +35,7 @@ import dev.dnpm.etl.processor.pseudonym.AnonymizingGenerator
 import dev.dnpm.etl.processor.pseudonym.AnonymizingHmacGenerator
 import dev.dnpm.etl.processor.pseudonym.GpasPseudonymGenerator
 import dev.dnpm.etl.processor.pseudonym.GpasSoapPseudonymGenerator
+import dev.dnpm.etl.processor.pseudonym.EnticiPseudonymGenerator
 import dev.dnpm.etl.processor.pseudonym.VfpsPseudonymGenerator
 import dev.dnpm.etl.processor.security.TokenRepository
 import dev.dnpm.etl.processor.security.TokenService
@@ -286,6 +287,27 @@ class AppConfigurationTest {
             @Test
             fun shouldUseConfiguredGenerator() {
                 assertThat(context.getBean<VfpsPseudonymGenerator>()).isNotNull
+            }
+        }
+
+        @Nested
+        @TestPropertySource(
+            properties =
+                [
+                    "app.pseudonymize.generator=entici",
+                    "app.pseudonymize.entici.uri=http://localhost/entitylist/psn-service",
+                    "app.pseudonymize.entici.patient-identifier-system=urn:fdc:example.de:sap",
+                    "app.pseudonymize.entici.token-endpoint=http://localhost/realms/test/protocol/openid-connect/token",
+                    "app.pseudonymize.entici.client-id=etl-processor",
+                    "app.pseudonymize.entici.client-secret=secret",
+                ],
+        )
+        inner class AppConfigurationPseudonymizeGeneratorEnticiTest(
+            private val context: ApplicationContext,
+        ) {
+            @Test
+            fun shouldUseConfiguredGenerator() {
+                assertThat(context.getBean<EnticiPseudonymGenerator>()).isNotNull
             }
         }
 

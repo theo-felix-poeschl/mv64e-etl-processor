@@ -75,6 +75,26 @@ data class VfpsConfigProperties(
     }
 }
 
+@ConfigurationProperties(EnticiConfigProperties.NAME)
+data class EnticiConfigProperties(
+    /** Base URL of the Entici service, the operation `$pseudonymize` is appended, e.g. https://host/entitylist/psn-service */
+    val uri: String? = null,
+    /** System of the patient identifier sent to Entici, e.g. urn:fdc:example.de:sap */
+    val patientIdentifierSystem: String? = null,
+    /** FHIR resource type the pseudonym belongs to */
+    val resourceType: String = "Patient",
+    /** OAuth2 token endpoint (client credentials), e.g. https://keycloak/realms/trustcenter/protocol/openid-connect/token */
+    val tokenEndpoint: String? = null,
+    val clientId: String? = null,
+    val clientSecret: String? = null,
+    /** Optional OAuth2 scope */
+    val scope: String? = null,
+) {
+    companion object {
+        const val NAME = "app.pseudonymize.entici"
+    }
+}
+
 @ConfigurationProperties(ConsentConfigProperties.NAME)
 data class ConsentConfigProperties(
     var service: ConsentService = ConsentService.NONE,
@@ -190,6 +210,7 @@ enum class PseudonymGenerator {
     BUILDIN,
     GPAS,
     VFPS,
+    ENTICI,
 }
 
 enum class ConsentService {
